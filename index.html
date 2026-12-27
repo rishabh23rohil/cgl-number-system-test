@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CGL Number System – CBT Mock Test</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 Arial,Helvetica,"Noto Sans Devanagari","Kohinoor Devanagari",sans-serif;color:#222;background:#fff}
+button{font:inherit;cursor:pointer}
+.hide{display:none!important}
+.hdr{background:#2a3f6b;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:6px 12px;gap:10px;min-height:56px}
+.hdr .ttl{font-weight:bold;font-size:15px;line-height:1.25}
+.hdr .ttl small{display:block;font-weight:normal;font-size:11px;opacity:.8}
+.cand{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.35}
+.ava{width:40px;height:44px;background:#dfe5ef;border:1px solid #9fb0cc;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:none}
+.ava:before{content:"";width:26px;height:30px;border-radius:13px 13px 0 0;background:#9fb0cc;box-shadow:0 -22px 0 -6px #9fb0cc}
+.tl{background:#fff;color:#c00;font-weight:bold;padding:2px 8px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl.low{background:#c00;color:#fff}
+.strip{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ccc;background:#f2f4f7;padding:0 10px;min-height:38px;gap:8px}
+.tab{background:#3c78d8;color:#fff;padding:7px 12px;font-size:13px;font-weight:bold;border-radius:3px 3px 0 0;align-self:flex-end}
+.viewin{font-size:13px;white-space:nowrap}
+.viewin select{font:inherit;font-size:13px;padding:2px 4px}
+.cbt{display:flex;height:calc(100vh - 56px - 39px);height:calc(100dvh - 56px - 39px)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.qbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ccc;padding:8px 14px;font-weight:bold;gap:8px}
+.qbar .mk{font-size:12px;color:#7b2fa8;font-weight:normal}
+.qarea{flex:1;overflow:auto;padding:14px 16px 20px}
+.qtext{font-size:16px;margin:0 0 16px}
+.qtext sup{font-size:.7em}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:9px 6px;border-radius:4px;cursor:pointer;font-size:15.5px}
+.opt:hover{background:#f2f6fc}
+.opt input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#3c78d8}
+.acts{border-top:1px solid #ccc;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;background:#fafafa}
+.acts .grp{display:flex;gap:8px;flex-wrap:wrap}
+.b{border:1px solid #b5b5b5;background:#fff;color:#222;padding:8px 14px;border-radius:3px;font-size:14px}
+.b.pri{background:#3c78d8;border-color:#2f63b8;color:#fff;font-weight:bold}
+.b.sub{background:#21a366;border-color:#1b8a56;color:#fff;font-weight:bold}
+.b:disabled{opacity:.5}
+.side{width:300px;flex:none;border-left:1px solid #ccc;display:flex;flex-direction:column;background:#fff}
+.side .who{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #ddd;font-size:13px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 6px;padding:10px;font-size:11.5px;border-bottom:1px solid #ddd;line-height:1.2}
+.legend div{display:flex;align-items:center;gap:6px}
+.legend .full{grid-column:1/3}
+.sec{background:#3c78d8;color:#fff;font-weight:bold;font-size:13px;padding:6px 10px}
+.choose{font-size:12px;padding:6px 10px 0;color:#444}
+.pal{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:9px 6px;padding:10px;align-content:start;justify-items:center}
+.side .foot{padding:10px;border-top:1px solid #ddd;text-align:center}
+.st{position:relative;width:40px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;border:1px solid #aaa;background:#e6e6e6;color:#222;border-radius:3px;padding:0;flex:none}
+.legend .st{width:30px;height:27px;font-size:11px}
+.st.na{background:#e4492f;border-color:#c63a22;color:#fff;border-radius:3px 3px 16px 16px/3px 3px 12px 12px}
+.st.a{background:#2fa84f;border-color:#238a3e;color:#fff;border-radius:16px 16px 3px 3px/12px 12px 3px 3px}
+.st.mr,.st.am{background:#7b4fb8;border-color:#62399c;color:#fff;border-radius:50%}
+.st.am:after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:#2fa84f;color:#fff;font-size:10px;line-height:15px;text-align:center;border:1px solid #fff}
+.legend .st.am:after{width:12px;height:12px;line-height:12px;font-size:8px}
+.pal .cur{outline:2px solid #f0a500;outline-offset:2px}
+.pull{display:none}
+@media (max-width:860px){
+  .hdr .cand .lbl{display:none}
+  .side{position:fixed;top:0;right:0;bottom:0;z-index:30;width:min(320px,88vw);transform:translateX(100%);transition:transform .2s;box-shadow:-4px 0 18px rgba(0,0,0,.25)}
+  .side.open{transform:none}
+  .pull{display:block;position:fixed;right:0;top:45%;z-index:25;background:#2a3f6b;color:#fff;border:0;border-radius:6px 0 0 6px;padding:12px 6px;font-size:16px}
+  .shade{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:29}
+  .acts .b{padding:9px 10px;font-size:13.5px}
+}
+.page{max-width:900px;margin:0 auto;padding:16px 16px 40px}
+.page h2{font-size:17px;color:#2a3f6b;border-bottom:2px solid #3c78d8;padding-bottom:4px;margin:18px 0 10px}
+.page ol{padding-left:22px;margin:6px 0} .page li{margin:6px 0}
+.hi{font-family:"Noto Sans Devanagari","Kohinoor Devanagari",Arial,sans-serif;color:#4a3a1e}
+.lg{display:flex;flex-direction:column;gap:8px;margin:10px 0 10px 4px}
+.lg div{display:flex;gap:10px;align-items:center}
+.agree{border:1px solid #ccc;background:#f8f9fb;padding:12px;border-radius:4px;margin-top:16px;font-size:14px}
+.agree label{display:flex;gap:10px;align-items:flex-start}
+.agree input{width:18px;height:18px;margin-top:2px;flex:none}
+.ftr{font-size:11px;color:#777;text-align:center;padding:10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+.box{background:#fff;border-radius:4px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
+.box h3{margin:0;background:#2a3f6b;color:#fff;font-size:15px;padding:9px 12px}
+.box .in{padding:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #c9c9c9;padding:6px;text-align:center}
+th{background:#eef2f8}
+td.l,th.l{text-align:left}
+.score{font-size:40px;font-weight:bold;color:#2a3f6b;line-height:1.1}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.kpi div{background:#f2f4f7;border-radius:4px;padding:8px;text-align:center;font-size:12px;color:#555}
+.kpi b{display:block;font-size:20px;color:#222}
+.rv{border:1px solid #d6d6d6;border-left:5px solid #aaa;border-radius:4px;padding:10px 12px;margin:10px 0}
+.rv.ok{border-left-color:#2fa84f}.rv.bad{border-left-color:#e4492f}
+.pill{display:inline-block;font-size:11.5px;font-weight:bold;padding:1px 8px;border-radius:10px;margin-right:6px;background:#eee;color:#555}
+.pill.ok{background:#e3f4e8;color:#1f7a3a}.pill.bad{background:#fde6e1;color:#b33}.pill.slow{background:#fdf1dc;color:#9a6200}
+.sol{background:#f3f9f5;border-radius:4px;padding:8px 10px;margin-top:8px}
+.sol p{margin:0 0 6px}
+.src{font-size:11.5px;color:#777;margin-top:6px}
+.filt{display:flex;gap:6px;flex-wrap:wrap}
+.filt button{border:1px solid #bbb;background:#fff;border-radius:3px;padding:6px 12px}
+.filt button.on{background:#3c78d8;color:#fff;border-color:#3c78d8}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="ttl">SSC CGL Mock · Number System<small>Computer Based Test (CBT) practice · not an official SSC site</small></div>
+  <div class="cand"><div class="ava"></div><div><span class="lbl">Candidate: <b>Practice candidate</b><br>Subject: <b>Quantitative Aptitude</b><br></span><span id="tlWrap" class="hide">Time Left: <span class="tl" id="clock">24:00</span></span></div></div>
+</div>
+
+<div id="pgInst" class="page">
+  <h2>General Instructions · सामान्य निर्देश</h2>
+  <ol>
+    <li>Total duration of this test is <b>24 minutes</b> for <b>39 questions</b> (36 seconds per question, the speed of SSC CGL Tier 1). <span class="hi">इस परीक्षा की कुल अवधि 39 प्रश्नों के लिए 24 मिनट है।</span></li>
+    <li>The clock starts when you click <b>I am ready to begin</b> and keeps running even if you close the page. The countdown timer at the top right shows the time left. When it reaches zero, the test ends and is submitted automatically. <span class="hi">ऊपर दाईं ओर की घड़ी शेष समय दिखाती है। पेज बंद करने पर भी घड़ी चलती रहती है। समय शून्य होने पर परीक्षा अपने-आप जमा हो जाएगी।</span></li>
+    <li>Marking: <b>+2</b> for each correct answer, <b>−0.5</b> for each wrong answer, 0 for questions not answered. <span class="hi">सही उत्तर पर +2, गलत पर −0.5, बिना उत्तर पर 0।</span></li>
+    <li>The Question Palette on the right side of the screen (on a phone, tap the <b>‹</b> tab on the right edge) shows the status of each question with one of these symbols:
+      <div class="lg">
+        <div><span class="st">1</span><span>You have not visited the question yet. <span class="hi">आपने अभी यह प्रश्न नहीं देखा है।</span></span></div>
+        <div><span class="st na">2</span><span>You have not answered the question. <span class="hi">आपने इस प्रश्न का उत्तर नहीं दिया है।</span></span></div>
+        <div><span class="st a">3</span><span>You have answered the question. <span class="hi">आपने इस प्रश्न का उत्तर दे दिया है।</span></span></div>
+        <div><span class="st mr">4</span><span>You have NOT answered the question, but have marked it for review. <span class="hi">उत्तर नहीं दिया, पर पुनर्विचार के लिए चिह्नित किया है।</span></span></div>
+        <div><span class="st am">5</span><span>You have answered the question and marked it for review. This answer <b>will be evaluated</b>. <span class="hi">उत्तर दिया है और पुनर्विचार के लिए चिह्नित किया है — यह उत्तर जाँचा जाएगा।</span></span></div>
+      </div>
+    </li>
+  </ol>
+  <h2>Navigating and answering · प्रश्नों पर जाना और उत्तर देना</h2>
+  <ol>
+    <li>Click an option to select it. <b>Your answer is saved only when you click <u>Save &amp; Next</u> or <u>Mark for Review &amp; Next</u>.</b> If you jump to another question from the palette without saving, the selection is lost, as in the real exam. <span class="hi">विकल्प चुनने के बाद <b>Save &amp; Next</b> या <b>Mark for Review &amp; Next</b> दबाने पर ही उत्तर सहेजा जाता है। बिना सहेजे पैलेट से दूसरे प्रश्न पर जाने पर चुना हुआ उत्तर हट जाएगा।</span></li>
+    <li><b>Clear Response</b> removes the answer of the current question. <span class="hi"><b>Clear Response</b> वर्तमान प्रश्न का उत्तर हटा देता है।</span></li>
+    <li>To change an answer, select another option and click <b>Save &amp; Next</b> again. <span class="hi">उत्तर बदलने के लिए दूसरा विकल्प चुनकर फिर <b>Save &amp; Next</b> दबाएँ।</span></li>
+    <li>Use <b>View in</b> above the question to switch between English and Hindi at any time. <span class="hi">प्रश्न की भाषा कभी भी बदलने के लिए <b>View in</b> का उपयोग करें।</span></li>
+    <li>No calculator. Keep a rough sheet and pen ready. <span class="hi">कैलकुलेटर नहीं। रफ़ काग़ज़ और पेन तैयार रखें।</span></li>
+  </ol>
+  <div class="agree">
+    <p style="margin:0 0 10px">Choose your default language · अपनी डिफ़ॉल्ट भाषा चुनें:
+      <select id="defLang"><option value="en">English</option><option value="hi">हिन्दी</option></select></p>
+    <label><input type="checkbox" id="agree"><span>I have read and understood the instructions. I will not use a calculator or any other help during this test. <span class="hi">मैंने निर्देश पढ़ और समझ लिए हैं। मैं इस परीक्षा में कैलकुलेटर या कोई अन्य मदद नहीं लूँगा।</span></span></label>
+  </div>
+  <p style="text-align:center;margin-top:16px"><button class="b pri" id="beginBtn" disabled style="padding:11px 26px">I am ready to begin</button></p>
+  <div class="ftr">Questions are real SSC CGL questions (2022–2026). This is a free practice mock, not an official SSC site.</div>
+</div>
+
+<div id="pgTest" class="hide">
+  <div class="strip">
+    <span class="tab">Quantitative Aptitude</span>
+    <span class="viewin">View in: <select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select></span>
+  </div>
+  <div class="cbt">
+    <div class="main">
+      <div class="qbar"><span id="qno">Question No. 1</span><span class="mk" id="qmk"></span></div>
+      <div class="qarea" id="qarea">
+        <p class="qtext" id="qtext"></p>
+        <div id="opts"></div>
+      </div>
+      <div class="acts">
+        <div class="grp">
+          <button class="b" id="mrBtn">Mark for Review &amp; Next</button>
+          <button class="b" id="clrBtn">Clear Response</button>
+        </div>
+        <div class="grp">
+          <button class="b" id="backBtn">Back</button>
+          <button class="b pri" id="snBtn">Save &amp; Next</button>
+        </div>
+      </div>
+    </div>
+    <div class="side" id="side">
+      <div class="who"><div class="ava"></div><div>Practice candidate<br><span style="color:#666">Time Left: <b class="tl" id="clock2">24:00</b></span></div></div>
+      <div class="legend">
+        <div><span class="st a" id="cA">0</span>Answered</div>
+        <div><span class="st na" id="cNA">0</span>Not Answered</div>
+        <div><span class="st" id="cNV">0</span>Not Visited</div>
+        <div><span class="st mr" id="cMR">0</span>Marked for Review</div>
+        <div class="full"><span class="st am" id="cAM">0</span>Answered &amp; Marked for Review (will be considered for evaluation)</div>
+      </div>
+      <div class="sec">Quantitative Aptitude</div>
+      <div class="choose">Choose a Question</div>
+      <div class="pal" id="pal"></div>
+      <div class="foot"><button class="b sub" id="subBtn" style="width:100%;padding:10px">Submit</button></div>
+    </div>
+  </div>
+  <button class="pull" id="pull" aria-label="Question palette">‹</button>
+  <div class="shade hide" id="shade"></div>
+</div>
+
+<div id="pgRes" class="page hide">
+  <h2>Result · परिणाम</h2>
+  <div class="score" id="rScore"></div>
+  <div style="color:#555;font-size:13px" id="rUsed"></div>
+  <div class="kpi">
+    <div><b id="rC"></b>Correct<br>सही</div>
+    <div><b id="rW"></b>Wrong<br>गलत</div>
+    <div><b id="rU"></b>Not answered<br>छोड़े</div>
+    <div><b id="rS"></b>Over 36 s<br>36 से. से अधिक</div>
+  </div>
+  <p id="rMsg" style="margin:4px 0"></p><p id="rMsgHi" class="hi" style="margin:4px 0"></p>
+  <h2>By question type · प्रश्न-प्रकार के अनुसार</h2>
+  <table id="rType"></table>
+  <h2>Solutions · हल</h2>
+  <div class="filt" id="filt"><button data-f="all" class="on">All</button><button data-f="bad">Wrong</button><button data-f="na">Not answered</button><button data-f="slow">Over 36 s</button></div>
+  <div id="rList"></div>
+  <p style="text-align:center;margin-top:20px"><button class="b pri" id="retryBtn" style="padding:11px 26px">Take the test again · दोबारा दें</button></p>
+  <div class="ftr">Free practice mock built from real SSC CGL questions. Not an official SSC site.</div>
+</div>
+
+<div class="modal hide" id="modal"><div class="box">
+  <h3>Exam Summary</h3>
+  <div class="in">
+    <div style="overflow-x:auto"><table><tr><th class="l">Section Name</th><th>No. of Questions</th><th>Answered</th><th>Not Answered</th><th>Marked for Review</th><th>Answered &amp; Marked for Review</th><th>Not Visited</th></tr>
+    <tr id="sumRow"></tr></table></div>
+    <p style="text-align:center;margin:16px 0 6px">Are you sure you want to submit for final marking? No changes will be allowed after submission.<br><span class="hi">क्या आप अंतिम मूल्यांकन के लिए जमा करना चाहते हैं? जमा करने के बाद कोई बदलाव नहीं होगा।</span></p>
+    <p style="text-align:center"><button class="b sub" id="yesBtn" style="padding:8px 26px">Yes</button> <button class="b" id="noBtn" style="padding:8px 26px">No</button></p>
+  </div>
+</div></div>
+
+<script src="./data.js"></script>
+<script>
+(function(){
+const Q = window.TEST_Q;
+const N = Q.length, LIMIT = 24*60, PER = 36, KEY = 'cgl-ns-cbt-v1', L = 'abcd';
+const $ = id => document.getElementById(id);
+let st = null, tick = null, enteredAt = 0, sel = null;
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch(e) { return null; } };
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+const left = () => LIMIT - (Date.now() - st.start)/1000;
+function page(id){ ['pgInst','pgTest','pgRes'].forEach(p => $(p).classList.toggle('hide', p !== id)); $('tlWrap').classList.toggle('hide', id !== 'pgTest'); window.scrollTo(0,0); }
+function status(i){ if (!st.vis[i]) return 'nv'; if (st.ans[i] !== null && st.mark[i]) return 'am'; if (st.mark[i]) return 'mr'; if (st.ans[i] !== null) return 'a'; return 'na'; }
+
+$('agree').onchange = () => { $('beginBtn').disabled = !$('agree').checked; };
+$('beginBtn').onclick = () => {
+  st = { start: Date.now(), lang: $('defLang').value, cur: 0, ans: Array(N).fill(null), mark: Array(N).fill(false), vis: Array(N).fill(false), t: Array(N).fill(0), done: false, end: null };
+  save(); runTest();
+};
+
+const prev = load();
+if (prev && prev.done) { st = prev; showResult(); }
+else if (prev) { st = prev; runTest(); }
+
+function runTest(){
+  page('pgTest'); $('lang').value = st.lang;
+  enteredAt = Date.now(); openQ(st.cur);
+  clearInterval(tick); tick = setInterval(onTick, 250); onTick();
+}
+function account(){ const now = Date.now(); st.t[st.cur] += (now - enteredAt)/1000; enteredAt = now; }
+function onTick(){
+  if (!st || st.done) return;
+  const l = left(), txt = mmss(l);
+  $('clock').textContent = txt; $('clock2').textContent = txt;
+  $('clock').classList.toggle('low', l < 120);
+  if (l <= 0) finish();
+}
+function openQ(i){ st.cur = i; st.vis[i] = true; sel = st.ans[i]; render(); save(); }
+function go(i){ account(); openQ((i + N) % N); closeSide(); $('qarea').scrollTop = 0; }
+function render(){
+  const i = st.cur, q = Q[i], hi = st.lang === 'hi';
+  $('qno').textContent = 'Question No. ' + (i+1);
+  $('qmk').textContent = st.mark[i] ? 'Marked for review' : '';
+  $('qtext').innerHTML = hi ? q.hi : q.en;
+  $('qtext').className = 'qtext' + (hi ? ' hi' : '');
+  $('opts').innerHTML = (hi ? q.oh : q.o).map((o,k) =>
+    '<label class="opt' + (hi ? ' hi' : '') + '"><input type="radio" name="o" value="' + k + '"' + (sel === k ? ' checked' : '') + '><span>' + o + '</span></label>').join('');
+  document.querySelectorAll('#opts input').forEach(r => r.onchange = () => { sel = +r.value; });
+  $('backBtn').disabled = i === 0;
+  renderPal();
+}
+function renderPal(){
+  const c = {a:0, na:0, nv:0, mr:0, am:0};
+  $('pal').innerHTML = Q.map((_,k) => { const s = status(k); c[s]++; return '<button class="st ' + (s === 'nv' ? '' : s) + (k === st.cur ? ' cur' : '') + '" data-k="' + k + '">' + (k+1) + '</button>'; }).join('');
+  document.querySelectorAll('#pal button').forEach(b => b.onclick = () => go(+b.dataset.k));
+  $('cA').textContent = c.a; $('cNA').textContent = c.na; $('cNV').textContent = c.nv; $('cMR').textContent = c.mr; $('cAM').textContent = c.am;
+  return c;
+}
+$('lang').onchange = () => { st.lang = $('lang').value; save(); render(); };
+$('snBtn').onclick = () => { const i = st.cur; if (sel !== null) st.ans[i] = sel; st.mark[i] = false; save(); go(i+1); };
+$('mrBtn').onclick = () => { const i = st.cur; if (sel !== null) st.ans[i] = sel; st.mark[i] = true; save(); go(i+1); };
+$('clrBtn').onclick = () => { sel = null; st.ans[st.cur] = null; save(); render(); };
+$('backBtn').onclick = () => go(st.cur - 1);
+
+function closeSide(){ $('side').classList.remove('open'); $('shade').classList.add('hide'); }
+$('pull').onclick = () => { $('side').classList.add('open'); $('shade').classList.remove('hide'); };
+$('shade').onclick = closeSide;
+
+$('subBtn').onclick = () => {
+  closeSide(); const c = renderPal();
+  $('sumRow').innerHTML = '<td class="l">Quantitative Aptitude</td><td>' + N + '</td><td>' + c.a + '</td><td>' + c.na + '</td><td>' + c.mr + '</td><td>' + c.am + '</td><td>' + c.nv + '</td>';
+  $('modal').classList.remove('hide');
+};
+$('noBtn').onclick = () => $('modal').classList.add('hide');
+$('yesBtn').onclick = () => finish();
+
+function finish(){
+  if (st.done) return;
+  account(); clearInterval(tick); $('modal').classList.add('hide');
+  st.done = true; st.end = Math.min(Date.now(), st.start + LIMIT*1000); save(); showResult();
+}
+
+function showResult(){
+  page('pgRes');
+  let c = 0, w = 0, u = 0, slow = 0; const byV = {}, order = [];
+  Q.forEach((q,i) => {
+    const a = st.ans[i], ok = a === q.a;
+    if (a === null) u++; else if (ok) c++; else w++;
+    if (st.t[i] > PER) slow++;
+    if (!byV[q.v]) { byV[q.v] = {vh:q.vh, n:0, c:0, t:0}; order.push(q.v); }
+    const r = byV[q.v]; r.n++; r.t += st.t[i]; if (ok) r.c++;
+  });
+  const score = 2*c - 0.5*w;
+  $('rScore').textContent = score + ' / 78';
+  $('rUsed').textContent = 'Time used · लगा समय: ' + mmss((st.end - st.start)/1000) + ' of 24:00';
+  $('rC').textContent = c; $('rW').textContent = w; $('rU').textContent = u; $('rS').textContent = slow;
+  let m, mh;
+  if (score >= 66) { m = 'Exam-ready on this topic. Keep it fresh with one short revision a week.'; mh = 'यह विषय परीक्षा के लिए तैयार है। हफ़्ते में एक बार छोटा दोहराव करते रहें।'; }
+  else if (score >= 51) { m = 'Good base. Revise the question types shown in red below from the study book, then retake.'; mh = 'अच्छी नींव है। नीचे लाल रंग वाले प्रश्न-प्रकार अध्ययन पुस्तिका से दोहराएँ, फिर दोबारा परीक्षा दें।'; }
+  else { m = 'Re-read the study book sections for the types shown in red below, practise, and take the test again after a week.'; mh = 'नीचे लाल रंग वाले प्रकारों के लिए अध्ययन पुस्तिका के भाग दोबारा पढ़ें, अभ्यास करें, और एक सप्ताह बाद परीक्षा फिर दें।'; }
+  $('rMsg').textContent = m; $('rMsgHi').textContent = mh;
+  $('rType').innerHTML = '<tr><th class="l">Question type · प्रश्न-प्रकार</th><th>Correct</th><th>Avg time</th></tr>' + order.map(v => {
+    const r = byV[v];
+    return '<tr><td class="l"' + (r.c < r.n ? ' style="color:#c0392b"' : '') + '>' + v + '<br><span class="hi" style="font-size:12px">' + r.vh + '</span></td><td>' + r.c + ' / ' + r.n + '</td><td' + (r.t/r.n > PER ? ' style="color:#9a6200;font-weight:bold"' : '') + '>' + Math.round(r.t/r.n) + ' s</td></tr>';
+  }).join('');
+  $('rList').innerHTML = Q.map((q,i) => {
+    const a = st.ans[i], ok = a === q.a, cls = a === null ? 'na' : ok ? 'ok' : 'bad', sl = st.t[i] > PER;
+    return '<div class="rv ' + cls + '" data-c="' + cls + '" data-slow="' + (sl ? 1 : 0) + '">' +
+      '<span class="pill ' + cls + '">' + (a === null ? 'Not answered' : ok ? 'Correct' : 'Wrong') + '</span><span class="pill' + (sl ? ' slow' : '') + '">' + Math.round(st.t[i]) + ' s</span><b>Q' + (i+1) + '</b> <span style="color:#777;font-size:12px">' + q.v + '</span>' +
+      '<p class="qtext" style="margin:8px 0 2px;font-size:15px">' + q.en + '</p><p class="hi" style="margin:0 0 6px">' + q.hi + '</p>' +
+      '<div style="font-size:14px">Your answer · आपका उत्तर: <b>' + (a === null ? '—' : '(' + L[a] + ') ' + q.o[a]) + '</b><br><span style="color:#1f7a3a;font-weight:bold">Correct answer · सही उत्तर: (' + L[q.a] + ') ' + q.o[q.a] + '</span></div>' +
+      '<div class="sol"><p>' + q.se + '</p><p class="hi">' + q.sh + '</p></div><div class="src">' + q.src + '</div></div>';
+  }).join('');
+}
+document.querySelectorAll('#filt button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#filt button').forEach(x => x.classList.toggle('on', x === b));
+  const f = b.dataset.f;
+  document.querySelectorAll('#rList .rv').forEach(el => el.classList.toggle('hide', !(f === 'all' || (f === 'slow' ? el.dataset.slow === '1' : el.dataset.c === f))));
+});
+$('retryBtn').onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} st = null; $('agree').checked = false; $('beginBtn').disabled = true; page('pgInst'); };
+document.addEventListener('visibilitychange', () => {
+  if (st && !st.done && !$('pgTest').classList.contains('hide')) { if (document.hidden) { account(); save(); } else { enteredAt = Date.now(); onTick(); } }
+});
+})();
+</script>
+</body>
+</html>
