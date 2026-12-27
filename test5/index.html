@@ -93,6 +93,12 @@ td.l,th.l{text-align:left}
 .pill.ok{background:#e3f4e8;color:#1f7a3a}.pill.bad{background:#fde6e1;color:#b33}.pill.slow{background:#fdf1dc;color:#9a6200}
 .sol{background:#f3f9f5;border-radius:4px;padding:8px 10px;margin-top:8px}
 .sol p{margin:0 0 6px}
+.fast{border:1.5px solid #e0a400;background:#fffaf0;border-radius:4px;padding:8px 10px;margin-top:8px}
+.fast .fh{font-weight:bold;color:#8a5a00;font-size:14px;margin-bottom:4px}
+.fast ol{margin:4px 0 6px;padding-left:22px}.fast li{margin:0 0 6px}
+.fast .hi{display:block;font-size:.95em}
+.elim{font-size:14px;border-top:1px dashed #e0c070;padding-top:6px;margin-top:4px}
+.lbl{font-size:12px;font-weight:bold;color:#2a6b45;margin:8px 0 2px}
 .src{font-size:11.5px;color:#777;margin-top:6px}
 .filt{display:flex;gap:6px;flex-wrap:wrap}
 .filt button{border:1px solid #bbb;background:#fff;border-radius:3px;padding:6px 12px}
@@ -420,7 +426,10 @@ function showResult(){
       '<span class="pill ' + cls + '">' + (a === null ? 'Not answered' : ok ? 'Correct' : 'Wrong') + '</span><span class="pill' + (sl ? ' slow' : '') + '">' + Math.round(st.t[i]) + ' s</span><b>Q' + (i+1) + '</b> <span style="color:#777;font-size:12px">' + q.v + '</span>' +
       '<p class="qtext" style="margin:8px 0 2px;font-size:15px">' + q.en + '</p><p class="hi" style="margin:0 0 6px">' + q.hi + '</p>' +
       '<div style="font-size:14px">Your answer · आपका उत्तर: <b>' + (a === null ? '—' : '(' + L[a] + ') ' + q.o[a]) + '</b><br><span style="color:#1f7a3a;font-weight:bold">Correct answer · सही उत्तर: (' + L[q.a] + ') ' + q.o[q.a] + '</span></div>' +
-      '<div class="sol"><p>' + q.se + '</p><p class="hi">' + q.sh + '</p></div><div class="src">' + q.src + '</div></div>';
+      (q.fe ? '<div class="fast"><div class="fh">⏱ 36-second method · 36 सेकंड वाला तरीका — target ≈ ' + q.ft + ' s' + (st.t[i] ? ' (you took ' + Math.round(st.t[i]) + ' s)' : '') + '</div><ol>' +
+        q.fe.map((x,k) => '<li>' + x + '<span class="hi">' + (q.fh[k] || '') + '</span></li>').join('') + '</ol>' +
+        '<div class="elim"><b>Eliminate options · विकल्प हटाएँ:</b> ' + q.xe + '<span class="hi">' + q.xh + '</span></div></div>' : '') +
+      '<div class="lbl">Full working · पूरा हल</div><div class="sol" style="margin-top:2px"><p>' + q.se + '</p><p class="hi">' + q.sh + '</p></div><div class="src">' + q.src + '</div></div>';
   }).join('');
 }
 document.querySelectorAll('#filt button').forEach(b => b.onclick = () => {
