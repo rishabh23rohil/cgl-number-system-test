@@ -182,6 +182,7 @@ td.l,th.l{text-align:left}
 
 <div id="pgRes" class="page hide">
   <h2>Result · परिणाम</h2>
+  <div id="sharedNote" class="hide" style="background:#fdf6e3;border:1px solid #e8d49a;border-radius:4px;padding:8px 10px;font-size:13px;margin-bottom:10px">This is a shared result opened from a link (read-only). · यह लिंक से खोला गया साझा परिणाम है।</div>
   <div class="score" id="rScore"></div>
   <div style="color:#555;font-size:13px" id="rUsed"></div>
   <div class="kpi">
@@ -191,6 +192,12 @@ td.l,th.l{text-align:left}
     <div><b id="rS"></b>Over 36 s<br>36 से. से अधिक</div>
   </div>
   <p id="rMsg" style="margin:4px 0"></p><p id="rMsgHi" class="hi" style="margin:4px 0"></p>
+  <div id="shareBox" style="border:1px solid #b9dcc5;background:#f1faf4;border-radius:4px;padding:10px;margin:12px 0">
+    <p style="margin:0 0 8px;font-size:14px"><b>Send this result to your teacher</b> so they can see every answer and time. <span class="hi">यह परिणाम अपने शिक्षक को भेजें ताकि वे हर उत्तर और समय देख सकें।</span></p>
+    <a id="waBtn" class="b sub" style="display:inline-block;text-decoration:none;padding:10px 16px" target="_blank" rel="noopener">Send result on WhatsApp · WhatsApp पर भेजें</a>
+    <button class="b" id="copyBtn" style="margin-top:6px">Copy result link · लिंक कॉपी करें</button>
+    <span id="copied" style="font-size:12px;color:#1f7a3a"></span>
+  </div>
   <h2>By question type · प्रश्न-प्रकार के अनुसार</h2>
   <table id="rType"></table>
   <h2>Solutions · हल</h2>
@@ -231,8 +238,24 @@ $('beginBtn').onclick = () => {
   save(); runTest();
 };
 
+// shared result link: #r=1~<answers>~<seconds per question, base 36>~<seconds used>
+let SHARED = false;
+function encodeResult(){
+  return '1~' + st.ans.map(a => a === null ? '-' : L[a]).join('') + '~' +
+    st.t.map(x => Math.round(x).toString(36)).join('.') + '~' + Math.round((st.end - st.start)/1000).toString(36);
+}
+function decodeResult(h){
+  const m = /^#r=1~([a-d-]+)~([0-9a-z.]+)~([0-9a-z]+)$/.exec(h || '');
+  if (!m || m[1].length !== N) return null;
+  const t = m[2].split('.').map(x => parseInt(x, 36));
+  if (t.length !== N || t.some(isNaN)) return null;
+  return { start: 0, end: parseInt(m[3], 36) * 1000, lang: 'en', cur: 0,
+    ans: m[1].split('').map(ch => ch === '-' ? null : L.indexOf(ch)), mark: Array(N).fill(false), vis: Array(N).fill(true), t, done: true };
+}
+const shared = decodeResult(location.hash);
 const prev = load();
-if (prev && prev.done) { st = prev; showResult(); }
+if (shared) { SHARED = true; st = shared; showResult(); }
+else if (prev && prev.done) { st = prev; showResult(); }
 else if (prev) { st = prev; runTest(); }
 
 function runTest(){
@@ -312,6 +335,24 @@ function showResult(){
   else if (score >= 51) { m = 'Good base. Revise the question types shown in red below from the study book, then retake.'; mh = 'अच्छी नींव है। नीचे लाल रंग वाले प्रश्न-प्रकार अध्ययन पुस्तिका से दोहराएँ, फिर दोबारा परीक्षा दें।'; }
   else { m = 'Re-read the study book sections for the types shown in red below, practise, and take the test again after a week.'; mh = 'नीचे लाल रंग वाले प्रकारों के लिए अध्ययन पुस्तिका के भाग दोबारा पढ़ें, अभ्यास करें, और एक सप्ताह बाद परीक्षा फिर दें।'; }
   $('rMsg').textContent = m; $('rMsgHi').textContent = mh;
+  $('sharedNote').classList.toggle('hide', !SHARED);
+  $('shareBox').classList.toggle('hide', SHARED);
+  $('retryBtn').classList.toggle('hide', SHARED);
+  if (!SHARED) {
+    const link = location.origin + location.pathname + '#r=' + encodeResult();
+    const weak = order.filter(v => byV[v].c < byV[v].n).map(v => v + ' (' + byV[v].c + '/' + byV[v].n + ')');
+    const msg = 'SSC CGL Number System mock test – result\n' +
+      'Score: ' + score + ' / 78 (Correct ' + c + ', Wrong ' + w + ', Not answered ' + u + ')\n' +
+      'Time used: ' + mmss((st.end - st.start)/1000) + ' of 24:00; over 36 s on ' + slow + ' questions\n' +
+      (weak.length ? 'Weak types: ' + weak.join(', ') + '\n' : '') +
+      'Full result: ' + link;
+    $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+    $('copyBtn').onclick = () => {
+      const done = () => { $('copied').textContent = ' Copied · कॉपी हो गया'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(done, () => window.prompt('Copy this:', msg));
+      else window.prompt('Copy this:', msg);
+    };
+  }
   $('rType').innerHTML = '<tr><th class="l">Question type · प्रश्न-प्रकार</th><th>Correct</th><th>Avg time</th></tr>' + order.map(v => {
     const r = byV[v];
     return '<tr><td class="l"' + (r.c < r.n ? ' style="color:#c0392b"' : '') + '>' + v + '<br><span class="hi" style="font-size:12px">' + r.vh + '</span></td><td>' + r.c + ' / ' + r.n + '</td><td' + (r.t/r.n > PER ? ' style="color:#9a6200;font-weight:bold"' : '') + '>' + Math.round(r.t/r.n) + ' s</td></tr>';
