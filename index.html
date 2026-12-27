@@ -131,6 +131,7 @@ td.l,th.l{text-align:left}
   </ol>
   <div id="pastInst" class="hide"><h2>Your past results · आपके पिछले परिणाम</h2><div class="past"></div></div>
   <div class="agree">
+    <p style="margin:0 0 10px">Your name · आपका नाम: <input id="nameIn" maxlength="40" style="font:inherit;padding:3px 6px;width:180px"></p>
     <p style="margin:0 0 10px">Choose your default language · अपनी डिफ़ॉल्ट भाषा चुनें:
       <select id="defLang"><option value="en">English</option><option value="hi">हिन्दी</option></select></p>
     <label><input type="checkbox" id="agree"><span>I have read and understood the instructions. I will not use a calculator or any other help during this test. <span class="hi">मैंने निर्देश पढ़ और समझ लिए हैं। मैं इस परीक्षा में कैलकुलेटर या कोई अन्य मदद नहीं लूँगा।</span></span></label>
@@ -198,6 +199,7 @@ td.l,th.l{text-align:left}
     <a id="waBtn" class="b sub" style="display:inline-block;text-decoration:none;padding:10px 16px" target="_blank" rel="noopener">Send result on WhatsApp · WhatsApp पर भेजें</a>
     <button class="b" id="copyBtn" style="margin-top:6px">Copy result link · लिंक कॉपी करें</button>
     <span id="copied" style="font-size:12px;color:#1f7a3a"></span>
+    <p id="syncTxt" style="margin:8px 0 0;font-size:12.5px;color:#555"></p>
   </div>
   <h2>By question type · प्रश्न-प्रकार के अनुसार</h2>
   <table id="rType"></table>
@@ -271,6 +273,39 @@ function renderPast(){
   $('pastInst').classList.toggle('hide', !a.length); $('pastRes').classList.toggle('hide', !a.length || SHARED);
 }
 window.addEventListener('hashchange', () => location.reload());
+// ---- send every finished attempt to the teacher's results sheet ----
+const RESULTS_URL = 'https://script.google.com/macros/s/AKfycbxeLibxQZYjhurDLXGhhj1eDfKi_LcUCZwgXid2OQGyWz6AED3S9xQ3PcNELP-DiDH6Ew/exec';
+let device = ''; try { device = localStorage.getItem('cgl-device') || ''; if (!device) { device = Math.random().toString(36).slice(2, 10); localStorage.setItem('cgl-device', device); } } catch(e) {}
+try { $('nameIn').value = localStorage.getItem('cgl-name') || ''; $('nameIn').oninput = () => { try { localStorage.setItem('cgl-name', $('nameIn').value.trim()); } catch(e) {} }; } catch(e) {}
+function summary(s){
+  let c = 0, w = 0, u = 0, slow = 0; const byV = {}, order = [];
+  Q.forEach((q,i) => { const a = s.ans[i]; if (a === null) u++; else if (a === q.a) c++; else w++; if (s.t[i] > PER) slow++;
+    if (!byV[q.v]) { byV[q.v] = {n:0, c:0}; order.push(q.v); } byV[q.v].n++; if (a === q.a) byV[q.v].c++; });
+  return { c, w, u, slow, score: 2*c - 0.5*w, weak: order.filter(v => byV[v].c < byV[v].n).map(v => v + ' ' + byV[v].c + '/' + byV[v].n).join('; ') };
+}
+function setSync(t){ const el = $('syncTxt'); if (el) el.textContent = t; }
+async function syncAttempts(){
+  if (RESULTS_URL.indexOf('https://') !== 0) return;
+  const a = loadAtt(); let pending = a.filter(x => !x.sent);
+  if (!pending.length) { if (a.length) setSync('✓ Saved with your teacher · शिक्षक के पास सहेजा गया'); return; }
+  setSync('Sending result to your teacher… · परिणाम भेजा जा रहा है…');
+  let name = ''; try { name = localStorage.getItem('cgl-name') || ''; } catch(e) {}
+  for (const x of pending) {
+    const s = decodeResult('#r=' + x.code); if (!s) continue;
+    const m = summary(s);
+    const body = JSON.stringify({ id: device + '-' + x.when, test: 'Number System mock v1', name, device, finished: new Date(x.when).toISOString(),
+      score: m.score, correct: m.c, wrong: m.w, blank: m.u, slow: m.slow, used: mmss((s.end - s.start)/1000), weak: m.weak,
+      link: location.origin + location.pathname + '#r=' + x.code, answers: x.code.split('~')[1], times: s.t.join(',') });
+    try {
+      const r = await fetch(RESULTS_URL, { method: 'POST', body });
+      const j = await r.json(); if (j && j.ok) x.sent = true;
+    } catch(e) {
+      try { await fetch(RESULTS_URL, { method: 'POST', body, mode: 'no-cors' }); } catch(e2) {}
+    }
+  }
+  try { localStorage.setItem(AKEY, JSON.stringify(a)); } catch(e) {}
+  setSync(a.every(x => x.sent) ? '✓ Saved with your teacher · शिक्षक के पास सहेजा गया' : 'Could not confirm sending; it will retry next time you open this page. · अगली बार पेज खोलने पर फिर भेजा जाएगा।');
+}
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
 const shared = decodeResult(location.hash);
 const prev = load();
@@ -333,7 +368,7 @@ $('yesBtn').onclick = () => finish();
 function finish(){
   if (st.done) return;
   account(); clearInterval(tick); $('modal').classList.add('hide');
-  st.done = true; st.end = Math.min(Date.now(), st.start + LIMIT*1000); save(); keepAttempt(); showResult();
+  st.done = true; st.end = Math.min(Date.now(), st.start + LIMIT*1000); save(); keepAttempt(); showResult(); syncAttempts();
 }
 
 function showResult(){
@@ -397,6 +432,7 @@ renderPast();
 document.addEventListener('visibilitychange', () => {
   if (st && !st.done && !$('pgTest').classList.contains('hide')) { if (document.hidden) { account(); save(); } else { enteredAt = Date.now(); onTick(); } }
 });
+syncAttempts();
 })();
 </script>
 </body>
