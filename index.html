@@ -129,6 +129,7 @@ td.l,th.l{text-align:left}
     <li>Use <b>View in</b> above the question to switch between English and Hindi at any time. <span class="hi">प्रश्न की भाषा कभी भी बदलने के लिए <b>View in</b> का उपयोग करें।</span></li>
     <li>No calculator. Keep a rough sheet and pen ready. <span class="hi">कैलकुलेटर नहीं। रफ़ काग़ज़ और पेन तैयार रखें।</span></li>
   </ol>
+  <div id="pastInst" class="hide"><h2>Your past results · आपके पिछले परिणाम</h2><div class="past"></div></div>
   <div class="agree">
     <p style="margin:0 0 10px">Choose your default language · अपनी डिफ़ॉल्ट भाषा चुनें:
       <select id="defLang"><option value="en">English</option><option value="hi">हिन्दी</option></select></p>
@@ -182,7 +183,7 @@ td.l,th.l{text-align:left}
 
 <div id="pgRes" class="page hide">
   <h2>Result · परिणाम</h2>
-  <div id="sharedNote" class="hide" style="background:#fdf6e3;border:1px solid #e8d49a;border-radius:4px;padding:8px 10px;font-size:13px;margin-bottom:10px">This is a shared result opened from a link (read-only). · यह लिंक से खोला गया साझा परिणाम है।</div>
+  <div id="sharedNote" class="hide" style="background:#fdf6e3;border:1px solid #e8d49a;border-radius:4px;padding:8px 10px;font-size:13px;margin-bottom:10px">This is a saved result opened from a link (read-only). · यह लिंक से खोला गया सहेजा हुआ परिणाम है। <a href="./" onclick="location.hash='';location.href=location.pathname;return false">Back to the test · परीक्षा पर लौटें</a></div>
   <div class="score" id="rScore"></div>
   <div style="color:#555;font-size:13px" id="rUsed"></div>
   <div class="kpi">
@@ -203,7 +204,8 @@ td.l,th.l{text-align:left}
   <h2>Solutions · हल</h2>
   <div class="filt" id="filt"><button data-f="all" class="on">All</button><button data-f="bad">Wrong</button><button data-f="na">Not answered</button><button data-f="slow">Over 36 s</button></div>
   <div id="rList"></div>
-  <p style="text-align:center;margin-top:20px"><button class="b pri" id="retryBtn" style="padding:11px 26px">Take the test again · दोबारा दें</button></p>
+  <div id="pastRes" class="hide"><h2>All your attempts · आपके सभी प्रयास</h2><div class="past"></div></div>
+  <p style="text-align:center;margin-top:20px"><button class="b pri" id="retryBtn" style="padding:11px 26px">Take the test again · दोबारा दें</button><br><span style="font-size:12px;color:#666">Your results above stay saved. · आपके परिणाम सहेजे रहेंगे।</span></p>
   <div class="ftr">Free practice mock built from real SSC CGL questions. Not an official SSC site.</div>
 </div>
 
@@ -252,10 +254,28 @@ function decodeResult(h){
   return { start: 0, end: parseInt(m[3], 36) * 1000, lang: 'en', cur: 0,
     ans: m[1].split('').map(ch => ch === '-' ? null : L.indexOf(ch)), mark: Array(N).fill(false), vis: Array(N).fill(true), t, done: true };
 }
+const AKEY = 'cgl-ns-cbt-attempts';
+const loadAtt = () => { try { return JSON.parse(localStorage.getItem(AKEY)) || []; } catch(e) { return []; } };
+function keepAttempt(){
+  const code = encodeResult(), a = loadAtt();
+  if (a.some(x => x.code === code)) return;
+  let c = 0, w = 0; Q.forEach((q,i) => { if (st.ans[i] !== null) { st.ans[i] === q.a ? c++ : w++; } });
+  a.push({ when: st.start + (st.end - st.start), code, score: 2*c - 0.5*w, c, w });
+  try { localStorage.setItem(AKEY, JSON.stringify(a)); } catch(e) {}
+}
+function renderPast(){
+  const a = loadAtt();
+  const html = a.length ? '<table><tr><th>#</th><th class="l">Date · तारीख</th><th>Score</th><th>Correct / Wrong</th><th></th></tr>' + a.map((x,k) =>
+    '<tr><td>' + (k+1) + '</td><td class="l">' + new Date(x.when).toLocaleString() + '</td><td><b>' + x.score + '</b> / 78</td><td>' + x.c + ' / ' + x.w + '</td><td><a href="#r=' + x.code + '">View · देखें</a></td></tr>').join('') + '</table>' : '';
+  document.querySelectorAll('.past').forEach(el => el.innerHTML = html);
+  $('pastInst').classList.toggle('hide', !a.length); $('pastRes').classList.toggle('hide', !a.length || SHARED);
+}
+window.addEventListener('hashchange', () => location.reload());
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
 const shared = decodeResult(location.hash);
 const prev = load();
 if (shared) { SHARED = true; st = shared; showResult(); }
-else if (prev && prev.done) { st = prev; showResult(); }
+else if (prev && prev.done) { st = prev; keepAttempt(); showResult(); }
 else if (prev) { st = prev; runTest(); }
 
 function runTest(){
@@ -313,7 +333,7 @@ $('yesBtn').onclick = () => finish();
 function finish(){
   if (st.done) return;
   account(); clearInterval(tick); $('modal').classList.add('hide');
-  st.done = true; st.end = Math.min(Date.now(), st.start + LIMIT*1000); save(); showResult();
+  st.done = true; st.end = Math.min(Date.now(), st.start + LIMIT*1000); save(); keepAttempt(); showResult();
 }
 
 function showResult(){
@@ -338,6 +358,7 @@ function showResult(){
   $('sharedNote').classList.toggle('hide', !SHARED);
   $('shareBox').classList.toggle('hide', SHARED);
   $('retryBtn').classList.toggle('hide', SHARED);
+  renderPast();
   if (!SHARED) {
     const link = location.origin + location.pathname + '#r=' + encodeResult();
     const weak = order.filter(v => byV[v].c < byV[v].n).map(v => v + ' (' + byV[v].c + '/' + byV[v].n + ')');
@@ -371,7 +392,8 @@ document.querySelectorAll('#filt button').forEach(b => b.onclick = () => {
   const f = b.dataset.f;
   document.querySelectorAll('#rList .rv').forEach(el => el.classList.toggle('hide', !(f === 'all' || (f === 'slow' ? el.dataset.slow === '1' : el.dataset.c === f))));
 });
-$('retryBtn').onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} st = null; $('agree').checked = false; $('beginBtn').disabled = true; page('pgInst'); };
+$('retryBtn').onclick = () => { if (st && st.done) keepAttempt(); try { localStorage.removeItem(KEY); } catch(e) {} st = null; $('agree').checked = false; $('beginBtn').disabled = true; renderPast(); page('pgInst'); };
+renderPast();
 document.addEventListener('visibilitychange', () => {
   if (st && !st.done && !$('pgTest').classList.contains('hide')) { if (document.hidden) { account(); save(); } else { enteredAt = Date.now(); onTick(); } }
 });
